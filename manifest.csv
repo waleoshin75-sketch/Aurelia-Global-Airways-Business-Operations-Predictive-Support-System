@@ -1,0 +1,13 @@
+task,model_file,scaler_file,features_file,model_name,kind,n_model_features,check,model_mb
+Booking_Fraud,models/Booking_Fraud_model.joblib,scalers/Booking_Fraud_scaler.joblib,features/Booking_Fraud_features.json,Logistic Regression,classification,61,OK (predicted 5 rows),0.0
+Customer_Churn,models/Customer_Churn_model.joblib,scalers/Customer_Churn_scaler.joblib,features/Customer_Churn_features.json,XGBoost,classification,79,OK (predicted 5 rows),0.36
+Customer_Satisfaction,models/Customer_Satisfaction_model.joblib,scalers/Customer_Satisfaction_scaler.joblib,features/Customer_Satisfaction_features.json,XGBoost,regression,54,OK (predicted 5 rows),0.36
+Customer_Segmentation,models/Customer_Segmentation_model.joblib,scalers/Customer_Segmentation_scaler.joblib,features/Customer_Segmentation_features.json,Gaussian Mixture (3 groups),clustering,34,OK (predicted 5 rows),0.01
+Demand_Revenue,models/Demand_Revenue_model.joblib,scalers/Demand_Revenue_scaler.joblib,features/Demand_Revenue_features.json,Random Forest,,41,OK (predicted 5 rows),2.84
+Demand_Tickets,models/Demand_Tickets_model.joblib,scalers/Demand_Tickets_scaler.joblib,features/Demand_Tickets_features.json,Random Forest,,41,OK (predicted 5 rows),1.86
+Flight_Delay,models/Flight_Delay_model.joblib,scalers/Flight_Delay_scaler.joblib,features/Flight_Delay_features.json,Logistic Regression,classification,59,OK (predicted 5 rows),0.0
+Flight_Incident,models/Flight_Incident_model.joblib,scalers/Flight_Incident_scaler.joblib,features/Flight_Incident_features.json,Random Forest,classification,59,OK (predicted 5 rows),0.68
+Flight_Margin,models/Flight_Margin_model.joblib,scalers/Flight_Margin_scaler.joblib,features/Flight_Margin_features.json,Random Forest,regression,59,OK (predicted 5 rows),0.78
+Redemption_Fraud,models/Redemption_Fraud_model.joblib,scalers/Redemption_Fraud_scaler.joblib,features/Redemption_Fraud_features.json,Random Forest,classification,39,OK (predicted 5 rows),1.65
+Route_Incident,models/Route_Incident_model.joblib,scalers/Route_Incident_scaler.joblib,features/Route_Incident_features.json,Elastic Net,regression,26,OK (predicted 5 rows),0.0
+Route_Margin,models/Route_Margin_model.joblib,scalers/Route_Margin_scaler.joblib,features/Route_Margin_features.json,Random Forest,regression,26,OK (predicted 5 rows),0.32

@@ -1,0 +1,40 @@
+{
+  "risk_band_top_share": {
+    "Flight_Delay": [
+      0.1,
+      0.2
+    ],
+    "Flight_Incident": [
+      0.1,
+      0.2
+    ],
+    "Booking_Fraud": [
+      0.05,
+      0.15
+    ],
+    "Redemption_Fraud": [
+      0.05,
+      0.15
+    ],
+    "Customer_Churn": [
+      0.1,
+      0.2
+    ],
+    "_note": "[High share, Medium share] of ranked scores; the rest is Low. Bands rank risk, probabilities are not calibrated."
+  },
+  "route_expansion_score_weights": {
+    "profit": 0.5,
+    "demand": 0.3,
+    "safety": 0.2,
+    "tiers": "Launch first = top 5, Next wave = next 5, Watch = rest"
+  },
+  "illustrative_money_assumptions_usd": {
+    "fraud_loss_per_missed_booking": 450,
+    "fraud_loss_per_missed_redemption": 250,
+    "cost_per_fraud_review": 6,
+    "value_per_retained_customer": 600,
+    "save_rate": 0.2,
+    "cost_per_retention_offer": 8,
+    "_note": "PLACEHOLDERS, not real figures. Replace before showing any money number in the app."
+  }
+}
