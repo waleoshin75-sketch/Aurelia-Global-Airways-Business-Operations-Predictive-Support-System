@@ -1,0 +1,24 @@
+abt,column,method,levels,missing_pct,new_columns,detail
+Booking_Fraud,fare_class,ordinal,5,0.0,1,fare_class_ord
+Booking_Fraud,channel,onehot,7,0.0,6,"channel__App, channel__Web, channel__Corporate, channel__Call_Centre, channel__Other, channel__Travel_Agent"
+Booking_Fraud,payment_method,onehot,14,2.0,14,"payment_method__Mobile_Money, payment_method__Bank_Transfer, payment_method__Corporate_Invoice, payment_method__Digital_Wallet, payment_method__Visa_Mc, payment_method__Credit_Card ..."
+Booking_Fraud,currency,frequency,17,0.0,1,currency_freq
+Booking_Fraud,loyalty_tier,ordinal,6,27.65,1,loyalty_tier_ord
+Channel_Demand,channel,onehot,6,0.0,5,"channel__Call_Centre, channel__Corporate, channel__OTA, channel__Travel_Agent, channel__Web"
+Customer_Churn,loyalty_tier,drop,6,34.71,0,tier_rank already holds the ordered tier
+Customer_Churn,home_country,frequency,185,0.0,1,home_country_freq
+Customer_Churn,preferred_cabin,ordinal,4,8.06,1,preferred_cabin_ord
+Customer_Churn,signup_channel,onehot,5,4.24,5,"signup_channel__Mobile_App, signup_channel__Corporate_Desk, signup_channel__OTA_Travel_Agent, signup_channel__Call_Center, signup_channel__Missing"
+Customer_Satisfaction,survey_channel,onehot,3,3.01,3,"survey_channel__App_Push, survey_channel__Sms, survey_channel__Missing"
+Customer_Satisfaction,flight_status,onehot,4,0.0,3,"flight_status__Done, flight_status__Complete, flight_status__Diverted"
+Customer_Satisfaction,delay_cause,frequency,17,46.14,1,delay_cause_freq
+Customer_Satisfaction,route_type,onehot,8,0.24,6,"route_type__Medium_Haul, route_type__Domestic, route_type__Medium, route_type__Long_Haul, route_type__Reg, route_type__Other"
+Customer_Satisfaction,aircraft_model,frequency,16,0.0,1,aircraft_model_freq
+Customer_Satisfaction,fare_class,ordinal,5,0.4,1,fare_class_ord
+Customer_Satisfaction,channel,onehot,7,0.4,6,"channel__App, channel__Web, channel__Corporate, channel__Call_Centre, channel__Other, channel__Travel_Agent"
+Customer_Satisfaction,loyalty_tier,drop,6,26.17,0,tier_rank already holds the ordered tier
+Flight_Safety,aircraft_model,frequency,16,0.0,1,aircraft_model_freq
+Flight_Safety,route_type,onehot,8,0.22,7,"route_type__Regional, route_type__Domestic, route_type__Medium, route_type__Medium_Haul, route_type__Long_Haul, route_type__Reg ..."
+Redemption_Fraud,redemption_type,onehot,8,0.0,6,"redemption_type__Upgrade, redemption_type__Partner_Voucher, redemption_type__Award, redemption_type__Cash_Conversion, redemption_type__Voucher, redemption_type__Other"
+Redemption_Fraud,channel,onehot,3,1.73,3,"channel__Mobile_App, channel__Call_Center, channel__Missing"
+Redemption_Fraud,loyalty_tier,drop,5,15.58,0,tier_rank already holds the ordered tier
