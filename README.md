@@ -232,129 +232,224 @@ USE Aurelia_Airways;
 SET NOCOUNT ON;
 SET ANSI_WARNINGS OFF;   -- silences 'Null value is eliminated by an aggregate' messages
 
-1. SCHEMA checks (catalog only)
+/* ---- remove objects from the earlier (staging-table) audit and previous runs ---- */
+DROP FUNCTION IF EXISTS dbo.dq_num, dbo.dq_dt, dbo.dq_id;
+DROP TABLE IF EXISTS dbo.dq_audit_results, dbo.dq_category_values, dbo.dq_numeric_profile,
+                     dbo.dq_row_counts, dbo.dq_column_profile;
+DROP TABLE IF EXISTS #tbl, #cols, #pkx, #fk, #comp, #rules, #stmts, #errs, #skipped;
+
+CREATE TABLE dbo.dq_audit_results(
+    check_id    INT IDENTITY(1,1) PRIMARY KEY,
+    check_group VARCHAR(30),  table_name VARCHAR(128), column_name VARCHAR(200),
+    check_name  VARCHAR(300), issue_rows BIGINT,       total_rows BIGINT,
+    issue_pct   AS CAST(CASE WHEN total_rows > 0 THEN 100.0 * issue_rows / total_rows END AS DECIMAL(7,2)),
+    severity    VARCHAR(10) NULL);
+CREATE TABLE dbo.dq_column_profile(
+    table_name VARCHAR(128), column_name VARCHAR(200), data_type VARCHAR(30), kind VARCHAR(10),
+    n_rows BIGINT, n_null BIGINT, n_distinct BIGINT, min_value NVARCHAR(100), max_value NVARCHAR(100));
+CREATE TABLE dbo.dq_numeric_profile(
+    table_name VARCHAR(128), column_name VARCHAR(200), n_numeric BIGINT,
+    min_v FLOAT, median_v FLOAT, p99_v FLOAT, max_v FLOAT, mean_v FLOAT);
+CREATE TABLE dbo.dq_category_values(table_name VARCHAR(128), column_name VARCHAR(200), value NVARCHAR(400), n BIGINT);
+
+CREATE TABLE #stmts  (id INT IDENTITY(1,1), txt NVARCHAR(MAX));
+CREATE TABLE #errs   (id INT, err NVARCHAR(4000), txt NVARCHAR(MAX));
+CREATE TABLE #skipped(id INT, why NVARCHAR(4000), txt NVARCHAR(MAX));
+
+/* ---------------------------------------------------------------------
+   0. DISCOVER tables, columns, types, primary keys
+   --------------------------------------------------------------------- */
+SELECT sch = s.name, tbl = t.name, obj = t.object_id,
+       src = CAST(QUOTENAME(s.name) + '.' + QUOTENAME(t.name) AS NVARCHAR(300)),
+       kind = CASE WHEN t.name LIKE 'Dim[_]%' THEN 'Dim' ELSE 'Fact' END
+INTO #tbl
+FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id
+WHERE t.name LIKE 'Dim[_]%' OR t.name LIKE 'Fact[_]%';
+
+IF NOT EXISTS (SELECT 1 FROM #tbl)
+    THROW 50001, 'No Dim_* / Fact_* tables found in Aurelia_Airways. Check the database name.', 1;
+
+SELECT t.tbl, t.src, col = c.name, q = CAST(QUOTENAME(c.name) AS NVARCHAR(300)), c.column_id,
+       dt = ty.name, c.max_length, c.is_nullable,
+       is_pk = CAST(CASE WHEN EXISTS (SELECT 1 FROM sys.indexes i
+                                      JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id
+                                      WHERE i.object_id = c.object_id AND i.is_primary_key = 1 AND ic.column_id = c.column_id)
+                         THEN 1 ELSE 0 END AS INT),
+       kind = CAST(NULL AS VARCHAR(10))
+INTO #cols
+FROM #tbl t
+JOIN sys.columns c ON c.object_id = t.obj
+JOIN sys.types ty  ON ty.user_type_id = c.user_type_id
+WHERE ty.name IN ('tinyint','smallint','int','bigint','decimal','numeric','float','real','money','smallmoney','bit',
+                  'char','varchar','nchar','nvarchar','date','datetime','datetime2','smalldatetime');
+
+-- tables without a declared PK: treat the first column as the surrogate key
+UPDATE c SET is_pk = 1
+FROM #cols c
+WHERE NOT EXISTS (SELECT 1 FROM #cols x WHERE x.tbl = c.tbl AND x.is_pk = 1)
+  AND c.column_id = (SELECT MIN(y.column_id) FROM #cols y WHERE y.tbl = c.tbl);
+
+UPDATE #cols SET kind = CASE WHEN col LIKE '%[_]key' OR is_pk = 1                              THEN 'key'
+                             WHEN dt IN ('date','datetime','datetime2','smalldatetime')        THEN 'date'
+                             WHEN dt = 'bit'                                                   THEN 'bool'
+                             WHEN dt IN ('char','varchar','nchar','nvarchar')                  THEN 'char'
+                             ELSE 'num' END;
+
+/* ---------------------------------------------------------------------
+   1. SCHEMA checks (catalog only)
+   --------------------------------------------------------------------- */
 INSERT dbo.dq_audit_results(check_group,table_name,column_name,check_name,issue_rows,total_rows)
 SELECT 'Schema', t.tbl, '(table)', 'Table has no primary key', 1, 1
 FROM #tbl t WHERE NOT EXISTS (SELECT 1 FROM sys.indexes i WHERE i.object_id = t.obj AND i.is_primary_key = 1);
+
 INSERT dbo.dq_audit_results(check_group,table_name,column_name,check_name,issue_rows,total_rows)
 SELECT 'Schema', t.tbl, '(table)', 'Table has no clustered index', 1, 1
 FROM #tbl t WHERE NOT EXISTS (SELECT 1 FROM sys.indexes i WHERE i.object_id = t.obj AND i.type = 1);
+
 INSERT dbo.dq_audit_results(check_group,table_name,column_name,check_name,issue_rows,total_rows)
 SELECT 'Schema', tbl, '(key columns)', 'Key column allows NULL', SUM(CAST(is_nullable AS INT)), COUNT(*)
 FROM #cols WHERE kind = 'key' GROUP BY tbl;
+
 INSERT dbo.dq_audit_results(check_group,table_name,column_name,check_name,issue_rows,total_rows)
 SELECT 'Schema', tbl, col, 'Text column typed VARCHAR(MAX) / NVARCHAR(MAX)', 1, 1
 FROM #cols WHERE dt IN ('varchar','nvarchar') AND max_length = -1;
+
 INSERT dbo.dq_audit_results(check_group,table_name,column_name,check_name,issue_rows,total_rows)
 SELECT 'Schema', t.tbl, '(table)', 'Info: Fact table has no declared foreign-key constraints', 1, 1
 FROM #tbl t WHERE t.kind = 'Fact' AND NOT EXISTS (SELECT 1 FROM sys.foreign_keys f WHERE f.parent_object_id = t.obj);
-/*
- 2. BUILD every data check as a statement  (~ = single quote)
+
+/* ---------------------------------------------------------------------
+   2. BUILD every data check as a statement  (~ = single quote)
+   --------------------------------------------------------------------- */
 DECLARE @ins NVARCHAR(MAX) = N'INSERT dbo.dq_audit_results(check_group,table_name,column_name,check_name,issue_rows,total_rows) ';
 DECLARE @rows NVARCHAR(MAX) = N'(SELECT MAX(n_rows) FROM dbo.dq_column_profile WHERE table_name=~{t}~)';
 DECLARE @tpl NVARCHAR(MAX);
+
 /* 2.1 column profile (must run first) */
 SET @tpl = N'INSERT dbo.dq_column_profile SELECT ~{t}~,~{c}~,~{dt}~,~{k}~, COUNT_BIG(*), COUNT_BIG(*) - COUNT_BIG({q}), COUNT_BIG(DISTINCT {q}), CAST(MIN({qq}) AS NVARCHAR(100)), CAST(MAX({qq}) AS NVARCHAR(100)) FROM {s}';
 INSERT #stmts(txt)
 SELECT REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(@tpl,'{qq}', CASE WHEN dt='bit' THEN 'CAST('+q+' AS TINYINT)' ELSE q END),
-   '{dt}',dt),'{k}',kind),'{t}',tbl),'{c}',col),'{q}',q),'{s}',src)
+       '{dt}',dt),'{k}',kind),'{t}',tbl),'{c}',col),'{q}',q),'{s}',src)
 FROM #cols;
+
 /* 2.2 blank / placeholder text, stray spaces, Unknown member (text columns) */
 SET @tpl = @ins + N'SELECT ~Completeness~,~{t}~,~{c}~,~Blank / placeholder text (should be NULL)~, COUNT_BIG(CASE WHEN LTRIM(RTRIM({q})) = ~~ OR UPPER(LTRIM(RTRIM({q}))) IN (~NULL~,~N/A~,~NA~,~NAN~,~-~,~?~,~#N/A~,~MISSING~) THEN 1 END), COUNT_BIG(*) FROM {s}';
 INSERT #stmts(txt)
 SELECT REPLACE(REPLACE(REPLACE(REPLACE(@tpl,'{t}',tbl),'{c}',col),'{q}',q),'{s}',src) FROM #cols WHERE kind='char';
+
 SET @tpl = @ins + N'SELECT ~Formatting~,~{t}~,~{c}~,~Leading / trailing spaces~, COUNT_BIG(CASE WHEN DATALENGTH({q}) <> DATALENGTH(LTRIM(RTRIM({q}))) THEN 1 END), COUNT_BIG(*) FROM {s}';
 INSERT #stmts(txt)
 SELECT REPLACE(REPLACE(REPLACE(REPLACE(@tpl,'{t}',tbl),'{c}',col),'{q}',q),'{s}',src) FROM #cols WHERE kind='char' AND dt IN ('varchar','nvarchar');
+
 SET @tpl = @ins + N'SELECT ~Completeness~,~{t}~,~{c}~,~Info: Unknown / UNK member value~, COUNT_BIG(CASE WHEN UPPER(LTRIM(RTRIM({q}))) IN (~UNKNOWN~,~UNK~) THEN 1 END), COUNT_BIG(*) FROM {s}';
 INSERT #stmts(txt)
 SELECT REPLACE(REPLACE(REPLACE(REPLACE(@tpl,'{t}',tbl),'{c}',col),'{q}',q),'{s}',src) FROM #cols WHERE kind='char';
+
 /* 2.3 duplicates: primary key, natural *_id keys, whole-row duplicates, composite keys */
 SET @tpl = @ins + N'SELECT ~Duplicates~,~{t}~,~{c}~,~{n}~, ISNULL((SELECT SUM(cnt-1) FROM (SELECT cnt=COUNT_BIG(*) FROM {s} WHERE {q} IS NOT NULL GROUP BY {q} HAVING COUNT_BIG(*)>1) d),0), ' + @rows;
 INSERT #stmts(txt)
 SELECT REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(@tpl,'{n}', CASE WHEN is_pk=1 THEN 'Duplicate primary key value' ELSE 'Duplicate business key (extra copies)' END),
-   '{t}',tbl),'{c}',col),'{q}',q),'{s}',src)
+       '{t}',tbl),'{c}',col),'{q}',q),'{s}',src)
 FROM #cols
 WHERE (is_pk = 1 AND NOT EXISTS (SELECT 1 FROM #cols x WHERE x.tbl = #cols.tbl AND x.is_pk = 1 AND x.column_id <> #cols.column_id))
- OR (is_pk = 0 AND col NOT IN ('device_id') AND NOT EXISTS (SELECT 1 FROM #cols p WHERE p.is_pk = 1 AND p.tbl <> #cols.tbl AND p.col = #cols.col) AND (col LIKE '%[_]id' OR (tbl LIKE 'Dim[_]%' AND col IN ('iata','currency_code','channel_name','tail_number','email'))));
+   OR (is_pk = 0 AND col NOT IN ('device_id') AND NOT EXISTS (SELECT 1 FROM #cols p WHERE p.is_pk = 1 AND p.tbl <> #cols.tbl AND p.col = #cols.col) AND (col LIKE '%[_]id' OR (tbl LIKE 'Dim[_]%' AND col IN ('iata','currency_code','channel_name','tail_number','email'))));
+
 SET @tpl = @ins + N'SELECT ~Duplicates~,~{t}~,~(all non-key columns)~,~Whole-row duplicates ignoring the surrogate key (extra copies)~, ISNULL((SELECT SUM(cnt-1) FROM (SELECT cnt=COUNT_BIG(*) FROM {s} GROUP BY CONCAT({cl}) HAVING COUNT_BIG(*)>1) d),0), ' + @rows;
 INSERT #stmts(txt)
 SELECT REPLACE(REPLACE(REPLACE(@tpl,'{cl}',x.cl),'{t}',t.tbl),'{s}',t.src)
 FROM #tbl t
 CROSS APPLY (SELECT cl = STUFF((SELECT ',~|~,' + c.q FROM #cols c WHERE c.tbl = t.tbl AND c.is_pk = 0 ORDER BY c.column_id FOR XML PATH('')),1,5,'') + ',~|~') x
 WHERE x.cl <> ',~|~';
+
 CREATE TABLE #comp(tbl SYSNAME, cols NVARCHAR(300));
 INSERT #comp VALUES ('Fact_FxRate','rate_date,currency_key'), ('Fact_RouteSearch','week_start,origin,destination'),
-          ('Fact_ChannelMonthly','month,channel_key,market_region'), ('Dim_Route','origin,destination');
+                    ('Fact_ChannelMonthly','month,channel_key,market_region'), ('Dim_Route','origin,destination');
 SET @tpl = @ins + N'SELECT ~Duplicates~,~{t}~,~{k}~,~Duplicate composite natural key (extra copies)~, ISNULL((SELECT SUM(cnt-1) FROM (SELECT cnt=COUNT_BIG(*) FROM {s} GROUP BY {k} HAVING COUNT_BIG(*)>1) d),0), ' + @rows;
 INSERT #stmts(txt)
 SELECT REPLACE(REPLACE(REPLACE(@tpl,'{k}',c.cols),'{t}',t.tbl),'{s}',t.src) FROM #comp c JOIN #tbl t ON t.tbl = c.tbl;
+
 /* 2.4 keys: unknown member (-1), invalid key values, orphans */
 SET @tpl = @ins + N'SELECT ~Referential integrity~,~{t}~,~{c}~,~Info: unknown-member key (-1) - dimension lookup found no match~, COUNT_BIG(CASE WHEN {q} = -1 THEN 1 END), COUNT_BIG(*) FROM {s}';
 INSERT #stmts(txt)
 SELECT REPLACE(REPLACE(REPLACE(REPLACE(@tpl,'{t}',tbl),'{c}',col),'{q}',q),'{s}',src) FROM #cols
 WHERE kind='key' AND is_pk=0 AND dt IN ('tinyint','smallint','int','bigint');
+
 SET @tpl = @ins + N'SELECT ~Validity~,~{t}~,~{c}~,~Key value of 0 or below -1~, COUNT_BIG(CASE WHEN {q} = 0 OR {q} < -1 THEN 1 END), COUNT_BIG(*) FROM {s}';
 INSERT #stmts(txt)
 SELECT REPLACE(REPLACE(REPLACE(REPLACE(@tpl,'{t}',tbl),'{c}',col),'{q}',q),'{s}',src) FROM #cols
 WHERE kind='key' AND dt IN ('tinyint','smallint','int','bigint');
+
 SELECT DISTINCT child = c.tbl, child_src = c.src, col = c.col, cq = c.q,
-   parent = p.tbl, parent_src = p.src, pcol = p.col, pq = p.q
+       parent = p.tbl, parent_src = p.src, pcol = p.col, pq = p.q
 INTO #fk
 FROM #cols c
 JOIN #cols p ON p.is_pk = 1 AND p.tbl <> c.tbl
-      AND (c.col = p.col OR (c.col LIKE '%[_]key' AND c.col LIKE '%' + p.col))
+            AND (c.col = p.col OR (c.col LIKE '%[_]key' AND c.col LIKE '%' + p.col))
 WHERE c.is_pk = 0
- AND (SELECT COUNT(*) FROM #cols z WHERE z.tbl = p.tbl AND z.is_pk = 1) = 1;
+  AND (SELECT COUNT(*) FROM #cols z WHERE z.tbl = p.tbl AND z.is_pk = 1) = 1;
+
+-- airport codes: origin / destination columns point at Dim_Airport.iata
 INSERT #fk
 SELECT DISTINCT c.tbl, c.src, c.col, c.q, p.tbl, p.src, p.col, p.q
 FROM #cols c JOIN #cols p ON p.tbl = 'Dim_Airport' AND p.col = 'iata'
 WHERE c.tbl <> 'Dim_Airport' AND c.col IN ('origin','destination','origin_iata','destination_iata')
- AND NOT EXISTS (SELECT 1 FROM #fk f WHERE f.child = c.tbl AND f.col = c.col AND f.parent = p.tbl);
+  AND NOT EXISTS (SELECT 1 FROM #fk f WHERE f.child = c.tbl AND f.col = c.col AND f.parent = p.tbl);
+
 SET @tpl = @ins + N'SELECT ~Referential integrity~,~{t}~,~{c}~,~Orphan key: value not found in {p}.{pc}~, COUNT_BIG(CASE WHEN c.{cq} IS NOT NULL AND p.k IS NULL THEN 1 END), COUNT_BIG(*) FROM {s} c LEFT JOIN (SELECT DISTINCT k = {pq} FROM {ps}) p ON p.k = c.{cq}';
 INSERT #stmts(txt)
 SELECT REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(@tpl,'{cq}',cq),'{pq}',pq),'{pc}',pcol),'{ps}',parent_src),'{p}',parent),'{c}',col),'{t}',child),'{s}',child_src)
 FROM #fk;
+
 /* 2.5 dates: out-of-range values */
 SET @tpl = @ins + N'SELECT ~Date quality~,~{t}~,~{c}~,~Date outside {lo} .. 2026-12-31~, COUNT_BIG(CASE WHEN {q} < ~{lo}~ OR {q} >= ~2027-01-01~ THEN 1 END), COUNT_BIG(*) FROM {s}';
 INSERT #stmts(txt)
 SELECT REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(@tpl,'{lo}', CASE WHEN col LIKE '%birth%' THEN '1920-01-01' WHEN col LIKE '%launch%' THEN '1990-01-01' ELSE '2015-01-01' END),
-   '{t}',tbl),'{c}',col),'{q}',q),'{s}',src)
+       '{t}',tbl),'{c}',col),'{q}',q),'{s}',src)
 FROM #cols WHERE kind='date' AND tbl <> 'Dim_Date';
+
 /* 2.6 numerics: negatives, profile, outliers */
 SET @tpl = @ins + N'SELECT ~Numeric quality~,~{t}~,~{c}~,~Negative value where negatives are not expected~, COUNT_BIG(CASE WHEN {q} < 0 THEN 1 END), COUNT_BIG(*) FROM {s}';
 INSERT #stmts(txt)
 SELECT REPLACE(REPLACE(REPLACE(REPLACE(@tpl,'{t}',tbl),'{c}',col),'{q}',q),'{s}',src) FROM #cols
 WHERE kind='num' AND col NOT IN ('dep_delay_min','arr_delay_min','lat','lon','lead_days','days_since_maintenance','overrun_days','turnaround_buffer_min')
- AND col NOT LIKE '%margin%' AND col NOT LIKE '%profit%';
+  AND col NOT LIKE '%margin%' AND col NOT LIKE '%profit%';
+
 SET @tpl = N'INSERT dbo.dq_numeric_profile SELECT ~{t}~,~{c}~, COUNT_BIG(*), MIN(v), MAX(p50), MAX(p99), MAX(v), AVG(v) FROM (SELECT v, p50 = PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY v) OVER (), p99 = PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY v) OVER () FROM (SELECT v = CAST({q} AS FLOAT) FROM {s}) x WHERE v IS NOT NULL) y';
 INSERT #stmts(txt)
 SELECT REPLACE(REPLACE(REPLACE(REPLACE(@tpl,'{t}',tbl),'{c}',col),'{q}',q),'{s}',src) FROM #cols WHERE kind='num';
+
 SET @tpl = @ins + N'SELECT ~Outliers~,~{t}~,~{c}~,~Value above 3 x the 99th percentile (suspected outlier)~, COUNT_BIG(CASE WHEN p.p99_v > 0 AND CAST(c.{q} AS FLOAT) > 3 * p.p99_v THEN 1 END), COUNT_BIG(*) FROM {s} c CROSS JOIN (SELECT p99_v FROM dbo.dq_numeric_profile WHERE table_name=~{t}~ AND column_name=~{c}~) p';
 INSERT #stmts(txt)
 SELECT REPLACE(REPLACE(REPLACE(REPLACE(@tpl,'{t}',tbl),'{c}',col),'{q}',q),'{s}',src) FROM #cols WHERE kind='num';
+
 /* 2.7 low-cardinality value profile, spelling variants, rare values */
 SET @tpl = N'IF (SELECT n_distinct FROM dbo.dq_column_profile WHERE table_name=~{t}~ AND column_name=~{c}~) <= {lim} INSERT dbo.dq_category_values SELECT ~{t}~,~{c}~, v, COUNT_BIG(*) FROM (SELECT v = ISNULL(CAST({q} AS NVARCHAR(400)), ~<NULL>~) COLLATE Latin1_General_100_BIN2 FROM {s}) z GROUP BY v';
 INSERT #stmts(txt)
 SELECT REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(@tpl,'{lim}', CASE kind WHEN 'char' THEN '60' WHEN 'num' THEN '15' ELSE '2' END),'{t}',tbl),'{c}',col),'{q}',q),'{s}',src)
 FROM #cols WHERE kind IN ('char','num','bool');
+
 SET @tpl = @ins + N'SELECT ~Consistency~,~{t}~,~{c}~,~Spelling / case variants of the same value (minority spellings)~, ISNULL(SUM(CASE WHEN rk > 1 THEN n END),0), ' + @rows + N' FROM (SELECT n, rk = ROW_NUMBER() OVER (PARTITION BY norm ORDER BY n DESC) FROM (SELECT norm = UPPER(LTRIM(RTRIM({q}))), n = COUNT_BIG(*) FROM {s} WHERE {q} IS NOT NULL GROUP BY UPPER(LTRIM(RTRIM({q}))), {q} COLLATE Latin1_General_100_BIN2) g) r';
 SET @tpl = N'IF (SELECT n_distinct FROM dbo.dq_column_profile WHERE table_name=~{t}~ AND column_name=~{c}~) <= 500 ' + @tpl;
 INSERT #stmts(txt)
 SELECT REPLACE(REPLACE(REPLACE(REPLACE(@tpl,'{t}',tbl),'{c}',col),'{q}',q),'{s}',src) FROM #cols WHERE kind='char';
+
 SET @tpl = @ins + N'SELECT ~Consistency~,~{t}~,~{c}~,~Rare values (<0.2% of rows) - review for typos~, ISNULL(SUM(CASE WHEN v.n < 0.002 * r.nr AND v.value <> ~<NULL>~ THEN v.n END),0), MAX(r.nr) FROM dbo.dq_category_values v CROSS JOIN (SELECT nr = MAX(n_rows) FROM dbo.dq_column_profile WHERE table_name=~{t}~) r WHERE v.table_name=~{t}~ AND v.column_name=~{c}~';
 INSERT #stmts(txt)
 SELECT REPLACE(REPLACE(@tpl,'{t}',tbl),'{c}',col) FROM #cols WHERE kind='char';
+
 /* 2.8 cross-table reconciliation and calendar gaps */
 INSERT #stmts(txt)
 SELECT REPLACE(@ins + N'SELECT ~Business rule~,~Fact_Flight~,~revenue_usd~,~Flight revenue differs from the sum of its booking revenue (> $1)~, COUNT_BIG(CASE WHEN ABS(ISNULL(f.revenue_usd,0) - ISNULL(b.rev,0)) > 1 THEN 1 END), COUNT_BIG(*) FROM ' + f.src + N' f LEFT JOIN (SELECT flight_key, rev = SUM(revenue_usd) FROM ' + b.src + N' GROUP BY flight_key) b ON b.flight_key = f.flight_key', '~', '''')
 FROM #tbl f JOIN #tbl b ON b.tbl = 'Fact_Booking' WHERE f.tbl = 'Fact_Flight';
+
 INSERT #stmts(txt)
 SELECT REPLACE(@ins + N'SELECT ~Date quality~,~Dim_Date~,~' + c.col + N'~,~Missing calendar days (gaps in the date dimension)~, DATEDIFF(DAY, MIN(' + c.q + N'), MAX(' + c.q + N')) + 1 - COUNT(DISTINCT ' + c.q + N'), DATEDIFF(DAY, MIN(' + c.q + N'), MAX(' + c.q + N')) + 1 FROM ' + c.src, '~', '''')
 FROM #cols c WHERE c.tbl = 'Dim_Date' AND c.kind = 'date' AND c.column_id = (SELECT MIN(column_id) FROM #cols z WHERE z.tbl='Dim_Date' AND z.kind='date');
+
 /* 2.9 business rules (a rule that names a missing column is skipped and listed) */
 CREATE TABLE #rules(tbl SYSNAME, name NVARCHAR(250), pred NVARCHAR(MAX));
 INSERT #rules VALUES
+-- Fact_Flight : operations, safety buffers, profit
 ('Fact_Flight','Scheduled arrival not after scheduled departure','scheduled_arrival <= scheduled_departure'),
 ('Fact_Flight','Actual arrival before actual departure','actual_arrival < actual_departure'),
 ('Fact_Flight','Passengers boarded exceed seats offered','passengers_boarded > seats_offered'),
@@ -379,6 +474,7 @@ INSERT #rules VALUES
 ('Fact_Flight','Negative days since maintenance','days_since_maintenance < 0'),
 ('Fact_Flight','Scheduled departure after 2025-04-30 (outside data window)','scheduled_departure > ~2025-04-30~'),
 ('Fact_Flight','dep_date_key does not match scheduled_departure','scheduled_departure IS NOT NULL AND dep_date_key <> YEAR(scheduled_departure)*10000 + MONTH(scheduled_departure)*100 + DAY(scheduled_departure)'),
+-- Fact_Booking : sales, fraud
 ('Fact_Booking','Fare zero or negative','fare_usd <= 0'),
 ('Fact_Booking','Taxes exceed fare','tax_usd > fare_usd'),
 ('Fact_Booking','Booking made after flight departure (lead_days < 0)','lead_days < 0'),
@@ -391,6 +487,7 @@ INSERT #rules VALUES
 ('Fact_Booking','Info: fraud label NULL (expected for the last 45 days, label lag)','is_fraud IS NULL'),
 ('Fact_Booking','Info: fare imputed during cleaning','fare_corrected = 1'),
 ('Fact_Booking','booking_date_key does not match booking_ts','booking_ts IS NOT NULL AND booking_date_key <> YEAR(booking_ts)*10000 + MONTH(booking_ts)*100 + DAY(booking_ts)'),
+-- other facts
 ('Fact_Payment','Payment amount zero or negative','amount_usd <= 0 OR amount_local <= 0'),
 ('Fact_Payment','attempt_no below 1','attempt_no < 1'),
 ('Fact_Payment','Payment timestamp after 2025-01-01','payment_ts > ~2025-01-01~'),
@@ -414,6 +511,7 @@ INSERT #rules VALUES
 ('Fact_RouteSearch','Origin equals destination','origin = destination'),
 ('Fact_ChannelMonthly','Commission rate outside 0-100%','commission_rate_pct NOT BETWEEN 0 AND 100'),
 ('Fact_FxRate','usd_rate zero or negative','usd_rate <= 0'),
+-- dimensions
 ('Dim_Customer','Impossible age (under 16 or over 100 at 2024-12-31)','DATEDIFF(YEAR, date_of_birth, ~2024-12-31~) NOT BETWEEN 16 AND 100'),
 ('Dim_Customer','Malformed e-mail address','email IS NOT NULL AND (email NOT LIKE ~%_@_%.__%~ OR email LIKE ~% %~)'),
 ('Dim_Customer','signup_date after snapshot date 2024-12-31','signup_date > ~2024-12-31~'),
@@ -423,74 +521,89 @@ INSERT #rules VALUES
 ('Dim_Route','Distance zero or negative','distance_km <= 0'),
 ('Dim_Aircraft','Seats outside 1-600','seats NOT BETWEEN 1 AND 600'),
 ('Dim_Aircraft','Aircraft age outside 0-40 years','age_years NOT BETWEEN 0 AND 40');
+
 INSERT #stmts(txt)
 SELECT REPLACE(REPLACE(REPLACE(REPLACE(@ins + N'SELECT ~Business rule~,~{t}~,~(rule)~,~{n}~, COUNT_BIG(CASE WHEN {p} THEN 1 END), COUNT_BIG(*) FROM {s}',
-   '{n}', r.name), '{t}', t.tbl), '{p}', r.pred), '{s}', t.src)
+       '{n}', r.name), '{t}', t.tbl), '{p}', r.pred), '{s}', t.src)
 FROM #rules r JOIN #tbl t ON t.tbl = r.tbl;
+
 /* =====================================================================
- 3. EXECUTE all statements in order (failures are logged, never fatal)
- ===================================================================== */
+   3. EXECUTE all statements in order (failures are logged, never fatal)
+   ===================================================================== */
 DECLARE @id INT = 0, @txt NVARCHAR(MAX);
 WHILE 1 = 1
 BEGIN
-  SELECT TOP (1) @id = id, @txt = REPLACE(txt, '~', '''') FROM #stmts WHERE id > @id ORDER BY id;
-  IF @@ROWCOUNT = 0 BREAK;
-  BEGIN TRY
-    EXEC (@txt);
-  END TRY
-  BEGIN CATCH
-    IF ERROR_NUMBER() IN (207, 208)
-      INSERT #skipped VALUES (@id, ERROR_MESSAGE(), LEFT(@txt, 300));
-    ELSE
-      INSERT #errs VALUES (@id, ERROR_MESSAGE(), LEFT(@txt, 600));
-  END CATCH
+    SELECT TOP (1) @id = id, @txt = REPLACE(txt, '~', '''') FROM #stmts WHERE id > @id ORDER BY id;
+    IF @@ROWCOUNT = 0 BREAK;
+    BEGIN TRY
+        EXEC (@txt);
+    END TRY
+    BEGIN CATCH
+        IF ERROR_NUMBER() IN (207, 208)
+            INSERT #skipped VALUES (@id, ERROR_MESSAGE(), LEFT(@txt, 300));
+        ELSE
+            INSERT #errs VALUES (@id, ERROR_MESSAGE(), LEFT(@txt, 600));
+    END CATCH
 END
-/*
+
+/* ---- checks derived from the column profile (no extra table scans) ---- */
 INSERT dbo.dq_audit_results(check_group,table_name,column_name,check_name,issue_rows,total_rows)
 SELECT 'Completeness', table_name, column_name, 'NULL / missing value', n_null, n_rows FROM dbo.dq_column_profile;
+
 INSERT dbo.dq_audit_results(check_group,table_name,column_name,check_name,issue_rows,total_rows)
 SELECT 'Consistency', table_name, column_name, 'Info: constant column (single distinct value) - no predictive value', n_rows, n_rows
 FROM dbo.dq_column_profile WHERE n_distinct = 1 AND n_null = 0 AND n_rows > 1 AND kind <> 'key';
+
 SELECT table_name, row_count = MAX(n_rows) INTO dbo.dq_row_counts FROM dbo.dq_column_profile GROUP BY table_name;
-/*
+
+/* ---- severity ---- */
 UPDATE dbo.dq_audit_results
 SET severity = CASE
-  WHEN issue_rows = 0                                          THEN 'Pass'
-  WHEN check_name LIKE 'Info: unknown-member%'                 THEN CASE WHEN issue_pct >= 10 THEN 'Medium' ELSE 'Info' END
-  WHEN check_name LIKE 'Info:%'                                THEN 'Info'
-  WHEN check_group = 'Schema'                                  THEN CASE WHEN check_name LIKE 'Table has no primary key%' THEN 'High' ELSE 'Low' END
-  WHEN check_group IN ('Duplicates','Referential integrity')   THEN 'High'
-  WHEN check_group = 'Completeness'                            THEN CASE WHEN issue_pct >= 25 THEN 'High' WHEN issue_pct >= 5 THEN 'Medium' ELSE 'Low' END
-  WHEN issue_pct >= 5                                          THEN 'High'
-  WHEN issue_pct >= 1                                          THEN 'Medium'
-  ELSE 'Low' END;
+    WHEN issue_rows = 0                                          THEN 'Pass'
+    WHEN check_name LIKE 'Info: unknown-member%'                 THEN CASE WHEN issue_pct >= 10 THEN 'Medium' ELSE 'Info' END
+    WHEN check_name LIKE 'Info:%'                                THEN 'Info'
+    WHEN check_group = 'Schema'                                  THEN CASE WHEN check_name LIKE 'Table has no primary key%' THEN 'High' ELSE 'Low' END
+    WHEN check_group IN ('Duplicates','Referential integrity')   THEN 'High'
+    WHEN check_group = 'Completeness'                            THEN CASE WHEN issue_pct >= 25 THEN 'High' WHEN issue_pct >= 5 THEN 'Medium' ELSE 'Low' END
+    WHEN issue_pct >= 5                                          THEN 'High'
+    WHEN issue_pct >= 1                                          THEN 'Medium'
+    ELSE 'Low' END;
+
 /* =====================================================================
- 4. RESULTS
- ===================================================================== */
+   4. RESULTS
+   ===================================================================== */
+-- 1. the 60 worst findings (start here)
 SELECT TOP (60) severity, check_group, table_name, column_name, check_name, issue_rows, total_rows, issue_pct
 FROM dbo.dq_audit_results
 WHERE severity IN ('High','Medium','Low','Info')
 ORDER BY CASE severity WHEN 'High' THEN 1 WHEN 'Medium' THEN 2 WHEN 'Info' THEN 3 ELSE 4 END, issue_pct DESC;
+
+-- 2. tables found and scored
 SELECT t.kind, t.sch AS [schema], t.tbl AS table_name, r.row_count,
-   checks_run  = COUNT(a.check_id),
-   with_issues = SUM(CASE WHEN a.issue_rows > 0 AND a.severity <> 'Info' THEN 1 ELSE 0 END),
-   high        = SUM(CASE WHEN a.severity = 'High'   THEN 1 ELSE 0 END),
-   medium      = SUM(CASE WHEN a.severity = 'Medium' THEN 1 ELSE 0 END),
-   low         = SUM(CASE WHEN a.severity = 'Low'    THEN 1 ELSE 0 END)
+       checks_run  = COUNT(a.check_id),
+       with_issues = SUM(CASE WHEN a.issue_rows > 0 AND a.severity <> 'Info' THEN 1 ELSE 0 END),
+       high        = SUM(CASE WHEN a.severity = 'High'   THEN 1 ELSE 0 END),
+       medium      = SUM(CASE WHEN a.severity = 'Medium' THEN 1 ELSE 0 END),
+       low         = SUM(CASE WHEN a.severity = 'Low'    THEN 1 ELSE 0 END)
 FROM #tbl t
 LEFT JOIN dbo.dq_row_counts r     ON r.table_name = t.tbl
 LEFT JOIN dbo.dq_audit_results a  ON a.table_name = t.tbl
 GROUP BY t.kind, t.sch, t.tbl, r.row_count
 ORDER BY t.kind DESC, t.tbl;
+
+-- 3. scorecard by check group
 SELECT check_group, checks = COUNT(*), passed = SUM(CASE WHEN severity = 'Pass' THEN 1 ELSE 0 END),
-   with_issues = SUM(CASE WHEN issue_rows > 0 AND severity <> 'Info' THEN 1 ELSE 0 END),
-   high = SUM(CASE WHEN severity = 'High' THEN 1 ELSE 0 END),
-   medium = SUM(CASE WHEN severity = 'Medium' THEN 1 ELSE 0 END),
-   total_issue_rows = SUM(CASE WHEN severity <> 'Info' THEN issue_rows ELSE 0 END)
+       with_issues = SUM(CASE WHEN issue_rows > 0 AND severity <> 'Info' THEN 1 ELSE 0 END),
+       high = SUM(CASE WHEN severity = 'High' THEN 1 ELSE 0 END),
+       medium = SUM(CASE WHEN severity = 'Medium' THEN 1 ELSE 0 END),
+       total_issue_rows = SUM(CASE WHEN severity <> 'Info' THEN issue_rows ELSE 0 END)
 FROM dbo.dq_audit_results GROUP BY check_group ORDER BY high DESC, total_issue_rows DESC;
+
+-- F. problems running the audit (this result only appears if something failed - paste it to me)
 IF EXISTS (SELECT 1 FROM #errs)    SELECT id, err, statement_start = txt FROM #errs ORDER BY id;
+-- G. rules skipped because your tables do not have that column (only appears if any)
 IF EXISTS (SELECT 1 FROM #skipped) SELECT id, why, statement_start = txt FROM #skipped ORDER BY id;
-/*
+
  DRILL-DOWN (run on demand)
 ```
 
