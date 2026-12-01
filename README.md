@@ -1515,7 +1515,7 @@ DECLARE @create_foreign_keys BIT = 1;
 DROP TABLE IF EXISTS #r_tbl, #r_cols, #r_decl, #r_rel;
 DROP VIEW  IF EXISTS dbo.vw_PowerBI_Relationships;
 DROP TABLE IF EXISTS dbo.Relationship_Table, dbo.Star_Schema_Tables;
-/*
+
 SELECT sch = s.name, tbl = t.name, obj = t.object_id,
    role = CASE WHEN t.name LIKE 'Dim[_]%' THEN 'Dimension' ELSE 'Fact' END
 INTO #r_tbl FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id
@@ -1529,7 +1529,7 @@ FROM #r_tbl t JOIN sys.columns c ON c.object_id = t.obj JOIN sys.types ty ON ty.
 UPDATE c SET is_pk = 1 FROM #r_cols c
 WHERE NOT EXISTS (SELECT 1 FROM #r_cols x WHERE x.tbl = c.tbl AND x.is_pk = 1)
  AND c.column_id = (SELECT MIN(y.column_id) FROM #r_cols y WHERE y.tbl = c.tbl);
-/*
+
 SELECT child = ct.name, col = cc.name, parent = pt.name, pcol = pc.name, fk_name = fk.name
 INTO #r_decl
 FROM sys.foreign_key_columns fkc
@@ -1539,7 +1539,7 @@ JOIN sys.columns cc ON cc.object_id = fkc.parent_object_id AND cc.column_id = fk
 JOIN sys.tables pt ON pt.object_id = fkc.referenced_object_id
 JOIN sys.columns pc ON pc.object_id = fkc.referenced_object_id AND pc.column_id = fkc.referenced_column_id
 WHERE (ct.name LIKE 'Dim[_]%' OR ct.name LIKE 'Fact[_]%') AND (pt.name LIKE 'Dim[_]%' OR pt.name LIKE 'Fact[_]%');
-/*
+
 CREATE TABLE #r_rel(child SYSNAME, col SYSNAME, parent SYSNAME, pcol SYSNAME, source VARCHAR(40), priority INT);
 INSERT #r_rel SELECT child, col, parent, pcol, 'Declared FK', 1 FROM #r_decl;
 INSERT #r_rel
@@ -1559,7 +1559,7 @@ INSERT #r_rel
 SELECT c.tbl, c.col, p.tbl, p.col, 'Inferred (code)', 4
 FROM #r_cols c JOIN #r_cols p ON p.tbl = 'Dim_Currency' AND p.col IN ('currency_code','currency')
 WHERE c.tbl <> 'Dim_Currency' AND c.col IN ('currency','currency_code') AND c.is_pk = 0;
-/*
+
 ;WITH d AS (SELECT *, rn = ROW_NUMBER() OVER (PARTITION BY child, col, parent ORDER BY priority) FROM #r_rel),
    u AS (SELECT d.child, d.col, d.parent, d.pcol, d.source, d.priority FROM d WHERE rn = 1),
    a AS (SELECT u.*, act = ROW_NUMBER() OVER (PARTITION BY u.child, u.parent
@@ -1587,7 +1587,7 @@ INTO dbo.Relationship_Table
 FROM a JOIN #r_tbl ct ON ct.tbl = a.child JOIN #r_tbl pt ON pt.tbl = a.parent;
 ALTER TABLE dbo.Relationship_Table ALTER COLUMN relationship_id INT NOT NULL;
 ALTER TABLE dbo.Relationship_Table ADD CONSTRAINT PK_Relationship_Table PRIMARY KEY (relationship_id);
-/*
+
 DECLARE @id INT = 0, @cs SYSNAME, @ct SYSNAME, @cc SYSNAME, @ps SYSNAME, @pt SYSNAME, @pc SYSNAME, @sql NVARCHAR(MAX), @c NVARCHAR(400), @p NVARCHAR(400), @ccol NVARCHAR(300), @pcol NVARCHAR(300), @num BIT;
 WHILE 1 = 1
 BEGIN
@@ -1629,7 +1629,7 @@ SET health_status = CASE WHEN parent_rows <> parent_distinct_keys THEN 'FAIL' WH
             WHEN unknown_member_rows > 0 THEN CAST(unknown_member_rows AS NVARCHAR(20)) + ' rows point at the unknown member (-1)'
             ELSE 'All child keys match' END
 WHERE health_status IS NULL;
-/*
+
 DECLARE @fk SYSNAME, @err NVARCHAR(300);
 SET @id = 0;
 WHILE 1 = 1
@@ -1662,7 +1662,7 @@ BEGIN
     END CATCH
   END CATCH
 END
-/*
+
 SELECT st.role AS table_role, st.tbl AS table_name, st.sch AS schema_name,
    row_count = (SELECT SUM(p.rows) FROM sys.partitions p WHERE p.object_id = st.obj AND p.index_id IN (0, 1)),
    column_count = (SELECT COUNT(*) FROM #r_cols c WHERE c.tbl = st.tbl),
@@ -1690,7 +1690,7 @@ SELECT st.role AS table_role, st.tbl AS table_name, st.sch AS schema_name,
           ELSE 'See data dictionary' END
 INTO dbo.Star_Schema_Tables
 FROM #r_tbl st;
-/*
+
 EXEC('CREATE VIEW dbo.vw_PowerBI_Relationships AS
 SELECT relationship_id,
    FromTable = child_table, FromColumn = child_column, ToTable = parent_table, ToColumn = parent_column,
@@ -1698,9 +1698,9 @@ SELECT relationship_id,
    CrossFilterDirection = ''Single'',
    IsActive = is_active_in_model, relationship_type, health_status, role_playing_note
 FROM dbo.Relationship_Table');
-/* =====================================================================
+=====================================================================
  RESULTS
- ===================================================================== */
+===================================================================== 
 SELECT relationship_id, relationship_type, child_table, child_column, parent_table, parent_column, cardinality,
    is_active_in_model, source, child_rows, orphan_rows, unknown_member_rows, match_rate_pct, health_status, health_note, fk_status
 FROM dbo.Relationship_Table ORDER BY relationship_id;
