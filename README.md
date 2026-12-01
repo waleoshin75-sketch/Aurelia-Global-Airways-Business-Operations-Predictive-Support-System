@@ -1,5 +1,7 @@
 # Aurelia Global Airways Business Operations Predictive Support System
 
+**Aurelia Global Airways | Commercial Airline Business Operation**
+
 **A Complete Predictive Support System that Forecasts Demand, Improves Safety & Margins, Prevents Fraud, Reduces Churn, and Powers Route Expansion**
 
 [![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/) [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.6-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)](https://scikit-learn.org/) [![Streamlit App](https://img.shields.io/badge/Streamlit-App-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://aurelia-global-airways-business-operations-predictive-support.streamlit.app/) ![Models](https://img.shields.io/badge/Models-5-2EA043?style=for-the-badge)
