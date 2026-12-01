@@ -537,37 +537,9 @@ CREATE TABLE dbo.dq_cleaning_log(
 CREATE TABLE #c_stmts(id INT IDENTITY(1,1), step INT, tbl VARCHAR(128), col VARCHAR(200), action NVARCHAR(300), txt NVARCHAR(MAX));
 IF OBJECT_ID('dbo.dq_audit_before') IS NULL SELECT * INTO dbo.dq_audit_before FROM dbo.dq_audit_results;   -- snapshot before cleaning
 IF SCHEMA_ID('bkp') IS NULL EXEC('CREATE SCHEMA bkp');
-/*
-SELECT sch = s.name, tbl = t.name, obj = t.object_id,
-   src = CAST(QUOTENAME(s.name) + '.' + QUOTENAME(t.name) AS NVARCHAR(300))
-INTO #c_tbl FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id
-WHERE t.name LIKE 'Dim[_]%' OR t.name LIKE 'Fact[_]%';
-SELECT t.tbl, t.src, col = c.name, q = CAST(QUOTENAME(c.name) AS NVARCHAR(300)), c.column_id,
-   dt = ty.name, c.is_nullable,
-   is_pk = CAST(CASE WHEN EXISTS (SELECT 1 FROM sys.indexes i JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id
-                   WHERE i.object_id = c.object_id AND i.is_primary_key = 1 AND ic.column_id = c.column_id) THEN 1 ELSE 0 END AS INT)
-INTO #c_cols
-FROM #c_tbl t JOIN sys.columns c ON c.object_id = t.obj JOIN sys.types ty ON ty.user_type_id = c.user_type_id
-WHERE ty.name IN ('tinyint','smallint','int','bigint','decimal','numeric','float','real','money','smallmoney','bit',
-         'char','varchar','nchar','nvarchar','date','datetime','datetime2','smalldatetime');
-UPDATE c SET is_pk = 1 FROM #c_cols c
-WHERE NOT EXISTS (SELECT 1 FROM #c_cols x WHERE x.tbl = c.tbl AND x.is_pk = 1)
- AND c.column_id = (SELECT MIN(y.column_id) FROM #c_cols y WHERE y.tbl = c.tbl);
-SELECT DISTINCT child = c.tbl, child_src = c.src, col = c.col, cq = c.q, cdt = c.dt,
-   parent = p.tbl, parent_src = p.src, pcol = p.col, pq = p.q, pdt = p.dt
-INTO #c_fk
-FROM #c_cols c JOIN #c_cols p ON p.is_pk = 1 AND p.tbl <> c.tbl AND (c.col = p.col OR (c.col LIKE '%[_]key' AND c.col LIKE '%' + p.col))
-WHERE c.is_pk = 0 AND (SELECT COUNT(*) FROM #c_cols z WHERE z.tbl = p.tbl AND z.is_pk = 1) = 1;
-INSERT #c_fk
-SELECT DISTINCT c.tbl, c.src, c.col, c.q, c.dt, p.tbl, p.src, p.col, p.q, p.dt
-FROM #c_cols c JOIN #c_cols p ON p.tbl = 'Dim_Airport' AND p.col = 'iata'
-WHERE c.tbl <> 'Dim_Airport' AND c.col IN ('origin','destination','origin_iata','destination_iata')
- AND NOT EXISTS (SELECT 1 FROM #c_fk f WHERE f.child = c.tbl AND f.col = c.col AND f.parent = p.tbl);
-SELECT a.table_name, a.column_name, a.check_group, a.check_name, a.issue_rows, a.issue_pct
-INTO #c_todo FROM dbo.dq_audit_results a WHERE a.issue_rows > 0 AND ISNULL(a.severity,'') <> 'Info';
-/* =====================================================================
+=====================================================================
  BUILD STATEMENTS   (~ = single quote;  every statement ends with SET @n = @@ROWCOUNT)
- ===================================================================== */
+===================================================================== */
 DECLARE @tpl NVARCHAR(MAX), @ml NVARCHAR(MAX) = N'~NULL~,~N/A~,~NA~,~NAN~,~-~,~?~,~#N/A~,~MISSING~';
 /* 0  backup (first run only) */
 INSERT #c_stmts(step,tbl,col,action,txt)
