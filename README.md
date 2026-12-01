@@ -231,61 +231,8 @@ Script: `sql/01_data_quality_audit_star_schema.sql`. It is read-only on the data
 USE Aurelia_Airways;
 SET NOCOUNT ON;
 SET ANSI_WARNINGS OFF;   -- silences 'Null value is eliminated by an aggregate' messages
-/*
-DROP FUNCTION IF EXISTS dbo.dq_num, dbo.dq_dt, dbo.dq_id;
-DROP TABLE IF EXISTS dbo.dq_audit_results, dbo.dq_category_values, dbo.dq_numeric_profile,
-          dbo.dq_row_counts, dbo.dq_column_profile;
-DROP TABLE IF EXISTS #tbl, #cols, #pkx, #fk, #comp, #rules, #stmts, #errs, #skipped;
-CREATE TABLE dbo.dq_audit_results(
-  check_id    INT IDENTITY(1,1) PRIMARY KEY,
-  check_group VARCHAR(30),  table_name VARCHAR(128), column_name VARCHAR(200),
-  check_name  VARCHAR(300), issue_rows BIGINT,       total_rows BIGINT,
-  issue_pct   AS CAST(CASE WHEN total_rows > 0 THEN 100.0 * issue_rows / total_rows END AS DECIMAL(7,2)),
-  severity    VARCHAR(10) NULL);
-CREATE TABLE dbo.dq_column_profile(
-  table_name VARCHAR(128), column_name VARCHAR(200), data_type VARCHAR(30), kind VARCHAR(10),
-  n_rows BIGINT, n_null BIGINT, n_distinct BIGINT, min_value NVARCHAR(100), max_value NVARCHAR(100));
-CREATE TABLE dbo.dq_numeric_profile(
-  table_name VARCHAR(128), column_name VARCHAR(200), n_numeric BIGINT,
-  min_v FLOAT, median_v FLOAT, p99_v FLOAT, max_v FLOAT, mean_v FLOAT);
-CREATE TABLE dbo.dq_category_values(table_name VARCHAR(128), column_name VARCHAR(200), value NVARCHAR(400), n BIGINT);
-CREATE TABLE #stmts  (id INT IDENTITY(1,1), txt NVARCHAR(MAX));
-CREATE TABLE #errs   (id INT, err NVARCHAR(4000), txt NVARCHAR(MAX));
-CREATE TABLE #skipped(id INT, why NVARCHAR(4000), txt NVARCHAR(MAX));
-/*
- 0. DISCOVER tables, columns, types, primary keys
-SELECT sch = s.name, tbl = t.name, obj = t.object_id,
-   src = CAST(QUOTENAME(s.name) + '.' + QUOTENAME(t.name) AS NVARCHAR(300)),
-   kind = CASE WHEN t.name LIKE 'Dim[_]%' THEN 'Dim' ELSE 'Fact' END
-INTO #tbl
-FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id
-WHERE t.name LIKE 'Dim[_]%' OR t.name LIKE 'Fact[_]%';
-IF NOT EXISTS (SELECT 1 FROM #tbl)
-  THROW 50001, 'No Dim_* / Fact_* tables found in Aurelia_Airways. Check the database name.', 1;
-SELECT t.tbl, t.src, col = c.name, q = CAST(QUOTENAME(c.name) AS NVARCHAR(300)), c.column_id,
-   dt = ty.name, c.max_length, c.is_nullable,
-   is_pk = CAST(CASE WHEN EXISTS (SELECT 1 FROM sys.indexes i
-                   JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id
-                   WHERE i.object_id = c.object_id AND i.is_primary_key = 1 AND ic.column_id = c.column_id)
-            THEN 1 ELSE 0 END AS INT),
-   kind = CAST(NULL AS VARCHAR(10))
-INTO #cols
-FROM #tbl t
-JOIN sys.columns c ON c.object_id = t.obj
-JOIN sys.types ty  ON ty.user_type_id = c.user_type_id
-WHERE ty.name IN ('tinyint','smallint','int','bigint','decimal','numeric','float','real','money','smallmoney','bit',
-         'char','varchar','nchar','nvarchar','date','datetime','datetime2','smalldatetime');
-UPDATE c SET is_pk = 1
-FROM #cols c
-WHERE NOT EXISTS (SELECT 1 FROM #cols x WHERE x.tbl = c.tbl AND x.is_pk = 1)
- AND c.column_id = (SELECT MIN(y.column_id) FROM #cols y WHERE y.tbl = c.tbl);
-UPDATE #cols SET kind = CASE WHEN col LIKE '%[_]key' OR is_pk = 1                              THEN 'key'
-              WHEN dt IN ('date','datetime','datetime2','smalldatetime')        THEN 'date'
-              WHEN dt = 'bit'                                                   THEN 'bool'
-              WHEN dt IN ('char','varchar','nchar','nvarchar')                  THEN 'char'
-              ELSE 'num' END;
-/*
- 1. SCHEMA checks (catalog only)
+
+1. SCHEMA checks (catalog only)
 INSERT dbo.dq_audit_results(check_group,table_name,column_name,check_name,issue_rows,total_rows)
 SELECT 'Schema', t.tbl, '(table)', 'Table has no primary key', 1, 1
 FROM #tbl t WHERE NOT EXISTS (SELECT 1 FROM sys.indexes i WHERE i.object_id = t.obj AND i.is_primary_key = 1);
