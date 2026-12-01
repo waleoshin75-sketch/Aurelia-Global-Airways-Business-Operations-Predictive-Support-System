@@ -2,6 +2,8 @@
 
 **A Complete Predictive Support System that Forecasts Demand, Improves Safety & Margins, Prevents Fraud, Reduces Churn, and Powers Route Expansion**
 
+[![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/) [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.6-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)](https://scikit-learn.org/) [![Streamlit App](https://img.shields.io/badge/Streamlit-App-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://aurelia-global-airways-business-operations-predictive-support.streamlit.app/) ![Models](https://img.shields.io/badge/Models-5-2EA043?style=for-the-badge)
+
 **SQL | Python | Power BI | Streamlit** | Five predictive models for a fictional global airline
 
 **Author:** Adewale Oshinukan | Data Scientist | [GitHub](https://github.com/waleoshin75-sketch) | [Live App](https://aurelia-global-airways-business-operations-predictive-support.streamlit.app/)
@@ -1442,7 +1444,8 @@ Script: `sql/04_relationship_table.sql`.
 
 ### Charts
 
-<p align="center"><img src="images/star_schema.png"><br><em>Star schema: dimensions and fact tables</em></p>
+<img width="1657" height="1069" alt="star_schema" src="https://github.com/user-attachments/assets/eb0f426c-5447-4cae-aef2-19f69d8688f7" />
+</p>
 
 ### Code: relationship table (T-SQL)
 
