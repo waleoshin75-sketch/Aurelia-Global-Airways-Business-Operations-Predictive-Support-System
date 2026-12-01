@@ -1717,7 +1717,8 @@ Script: `python/05_exploratory_data_analysis.py`. It reads the `feat.*` tables f
 
 <img width="1018" height="818" alt="eda_Customer_Churn_05_correlation_with_target" src="https://github.com/user-attachments/assets/5a3bfcf0-d50f-4fc1-a46a-6488a7240080" />
 
-<img width="1811" height="898" alt="eda_Customer_Churn_07_top_features_by_class" src="https://github.com/user-attachments/assets/06c85119-4385-40e8-88ab-3f4a675118f0" />
+<img width="1811" height="898" alt="eda_Customer_Churn_07_top_features_by_class" src="https://github.com/user-attachments/assets/5d49b7cf-fb80-49fe-815f-058a6b68be93" />
+</p>
 
 #### Feedback (satisfaction)
 
