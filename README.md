@@ -1677,77 +1677,91 @@ Script: `python/05_exploratory_data_analysis.py`. It reads the `feat.*` tables f
 
 #### Booking fraud
 
-<p align="center"><img src="images/eda_Booking_Fraud_01_missing_values.png"><br><em>Share of missing values by column</em></p>
+<img width="1150" height="688" alt="eda_Booking_Fraud_01_missing_values" src="https://github.com/user-attachments/assets/14681146-ae1d-455d-94ec-9cc4813e0423" />
+</p>
 
-<p align="center"><img src="images/eda_Booking_Fraud_02_target_distribution.png"><br><em>Target balance: fraud is rare</em></p>
+<img width="697" height="516" alt="eda_Booking_Fraud_02_target_distribution" src="https://github.com/user-attachments/assets/b49f0a3b-9417-4756-9752-159dd281f705" />
+</p>
 
-<p align="center"><img src="images/eda_Booking_Fraud_03_numeric_distributions.png"><br><em>Numeric distributions</em></p>
+<img width="2063" height="770" alt="eda_Booking_Fraud_03_numeric_distributions" src="https://github.com/user-attachments/assets/d9e821ac-5066-4adc-b2c7-155d5a986a0f" />
 
-<p align="center"><img src="images/eda_Booking_Fraud_04_categories_vs_target.png"><br><em>Fraud rate by category</em></p>
+<img width="2062" height="1841" alt="eda_Booking_Fraud_04_categories_vs_target" src="https://github.com/user-attachments/assets/0964dc5f-04b1-424d-a62b-a7458e26c81b" />
 
-<p align="center"><img src="images/eda_Booking_Fraud_05_correlation_with_target.png"><br><em>Correlation with fraud</em></p>
+<img width="1016" height="818" alt="eda_Booking_Fraud_05_correlation_with_target" src="https://github.com/user-attachments/assets/95a8829e-a4e4-4b87-aeec-830d38a5bcc0" />
 
-<p align="center"><img src="images/eda_Booking_Fraud_06_correlation_heatmap.png"><br><em>Correlation heatmap</em></p>
+<img width="1224" height="1097" alt="eda_Booking_Fraud_06_correlation_heatmap" src="https://github.com/user-attachments/assets/250c312e-b23e-4656-be89-8f0cbdf8950c" />
 
-<p align="center"><img src="images/eda_Booking_Fraud_07_top_features_by_class.png"><br><em>Top features by class</em></p>
+<img width="1805" height="898" alt="eda_Booking_Fraud_07_top_features_by_class" src="https://github.com/user-attachments/assets/3ddcdfee-6392-4825-868e-3480ee4518bc" />
 
 #### Redemption fraud
 
-<p align="center"><img src="images/eda_Redemption_Fraud_02_target_distribution.png"><br><em>Target balance</em></p>
+<img width="698" height="516" alt="eda_Redemption_Fraud_02_target_distribution" src="https://github.com/user-attachments/assets/e422a4dc-bd70-41ce-8dc5-30f6e6771106" />
 
-<p align="center"><img src="images/eda_Redemption_Fraud_04_categories_vs_target.png"><br><em>Fraud rate by category</em></p>
+<img width="2066" height="1841" alt="eda_Redemption_Fraud_04_categories_vs_target" src="https://github.com/user-attachments/assets/c0277497-f497-4587-aaa6-a9cff494d433" />
 
-<p align="center"><img src="images/eda_Redemption_Fraud_05_correlation_with_target.png"><br><em>Correlation with fraud</em></p>
+<img width="1018" height="818" alt="eda_Redemption_Fraud_05_correlation_with_target" src="https://github.com/user-attachments/assets/1d86cc7a-9e33-4208-b118-949045dfbe38" />
+</p>
 
 #### Customer churn
 
-<p align="center"><img src="images/eda_Customer_Churn_01_missing_values.png"><br><em>Share of missing values by column</em></p>
+<img width="1149" height="922" alt="eda_Customer_Churn_01_missing_values" src="https://github.com/user-attachments/assets/799cf855-6e6c-43f7-8fae-ea90c7698d2e" />
+</p>
 
-<p align="center"><img src="images/eda_Customer_Churn_02_target_distribution.png"><br><em>Target balance: churn</em></p>
+<img width="698" height="516" alt="eda_Customer_Churn_02_target_distribution" src="https://github.com/user-attachments/assets/135bc114-b5db-47fd-9845-f6ea84e64017" />
 
-<p align="center"><img src="images/eda_Customer_Churn_03_numeric_distributions.png"><br><em>Numeric distributions</em></p>
+<img width="2063" height="1535" alt="eda_Customer_Churn_03_numeric_distributions" src="https://github.com/user-attachments/assets/8f90b6ea-2d9f-44c6-8fb2-81b7ba0aab50" />
 
-<p align="center"><img src="images/eda_Customer_Churn_04_categories_vs_target.png"><br><em>Churn rate by category</em></p>
+<img width="2065" height="1841" alt="eda_Customer_Churn_04_categories_vs_target" src="https://github.com/user-attachments/assets/e28cb868-2b5a-4c09-b849-4db658d8817e" />
 
 <p align="center"><img src="images/eda_Customer_Churn_05_correlation_with_target.png"><br><em>Correlation with churn</em></p>
 
-<p align="center"><img src="images/eda_Customer_Churn_06_correlation_heatmap.png"><br><em>Correlation heatmap</em></p>
+<img width="1018" height="818" alt="eda_Customer_Churn_05_correlation_with_target" src="https://github.com/user-attachments/assets/5a3bfcf0-d50f-4fc1-a46a-6488a7240080" />
 
-<p align="center"><img src="images/eda_Customer_Churn_07_top_features_by_class.png"><br><em>Top features by class</em></p>
+<img width="1811" height="898" alt="eda_Customer_Churn_07_top_features_by_class" src="https://github.com/user-attachments/assets/06c85119-4385-40e8-88ab-3f4a675118f0" />
 
 #### Feedback (satisfaction)
 
-<p align="center"><img src="images/eda_Feedback_02_target_distribution.png"><br><em>Satisfaction distribution</em></p>
+<img width="698" height="516" alt="eda_Feedback_02_target_distribution" src="https://github.com/user-attachments/assets/35b46636-ad05-4e17-8844-a0ae629ca5ad" />
 
-<p align="center"><img src="images/eda_Feedback_04_categories_vs_target.png"><br><em>Satisfaction by category</em></p>
+<img width="2059" height="1841" alt="eda_Feedback_04_categories_vs_target" src="https://github.com/user-attachments/assets/232ddf11-ade8-46ac-a6cc-d76397ca5f13" />
 
-<p align="center"><img src="images/eda_Feedback_05_correlation_with_target.png"><br><em>Correlation with satisfaction</em></p>
+<img width="1016" height="818" alt="eda_Feedback_05_correlation_with_target" src="https://github.com/user-attachments/assets/53a38fcf-f256-45e1-a845-1d1f0b805dbc" />
+</p>
 
 #### Flight safety and margin
 
-<p align="center"><img src="images/eda_Flight_Safety_incident_flag_02_target_distribution.png"><br><em>Incident balance</em></p>
+<img width="2129" height="516" alt="eda_Flight_Safety_incident_flag_02_target_distribution" src="https://github.com/user-attachments/assets/5567f7ba-44cc-43f6-9040-aa362789685a" />
+</p>
 
-<p align="center"><img src="images/eda_Flight_Safety_incident_flag_05_correlation_with_target.png"><br><em>Correlation with incidents</em></p>
+<img width="1017" height="818" alt="eda_Flight_Safety_incident_flag_05_correlation_with_target" src="https://github.com/user-attachments/assets/6a41a756-daf2-463e-9d8d-d394a2d4479f" />
+</p>
 
-<p align="center"><img src="images/eda_Flight_Safety_incident_flag_07_top_features_by_class.png"><br><em>Top features by class (incidents)</em></p>
+<img width="1802" height="898" alt="eda_Flight_Safety_incident_flag_07_top_features_by_class" src="https://github.com/user-attachments/assets/1500b8d5-ec28-4661-84ef-36f3f72e9838" />
+</p>
 
-<p align="center"><img src="images/eda_Flight_Safety_net_profit_margin_02_target_distribution.png"><br><em>Net profit margin distribution</em></p>
+<img width="2129" height="516" alt="eda_Flight_Safety_net_profit_margin_02_target_distribution" src="https://github.com/user-attachments/assets/b686878a-49b5-4901-9948-d7cf72599d05" />
+</p>
 
-<p align="center"><img src="images/eda_Flight_Safety_net_profit_margin_05_correlation_with_target.png"><br><em>Correlation with margin</em></p>
+<img width="1017" height="818" alt="eda_Flight_Safety_net_profit_margin_05_correlation_with_target" src="https://github.com/user-attachments/assets/3dd531d7-9df0-4fe1-ac45-af7ee77b6be3" />
+</p>
 
 #### Channel demand
 
-<p align="center"><img src="images/eda_Channel_Demand_tickets_02_target_distribution.png"><br><em>Tickets distribution</em></p>
+<img width="1415" height="516" alt="eda_Channel_Demand_revenue_usd_02_target_distribution" src="https://github.com/user-attachments/assets/ff19d2ec-8693-4e77-bac2-bac7e07e3104" />
+</p>
 
-<p align="center"><img src="images/eda_Channel_Demand_tickets_05_correlation_with_target.png"><br><em>Correlation with tickets</em></p>
+<img width="1018" height="818" alt="eda_Channel_Demand_revenue_usd_05_correlation_with_target" src="https://github.com/user-attachments/assets/4ba5dc49-82bc-4813-89a7-30514a3f638a" />
+</p>
 
-<p align="center"><img src="images/eda_Channel_Demand_tickets_08_monthly_trend.png"><br><em>Monthly trend</em></p>
+<img width="1543" height="1025" alt="eda_Channel_Demand_revenue_usd_08_monthly_trend" src="https://github.com/user-attachments/assets/e32c70df-d60b-4760-9f70-b7179eff1dd8" />
 
 #### Route profile
 
-<p align="center"><img src="images/eda_Route_Profile_avg_net_profit_margin_02_target_distribution.png"><br><em>Route margin distribution</em></p>
+<img width="1415" height="516" alt="eda_Route_Profile_avg_net_profit_margin_02_target_distribution" src="https://github.com/user-attachments/assets/4e41a417-3d0b-45a5-bbaa-263077940c33" />
+</p>
 
-<p align="center"><img src="images/eda_Route_Profile_avg_net_profit_margin_05_correlation_with_target.png"><br><em>Correlation with route margin</em></p>
+<img width="1016" height="818" alt="eda_Route_Profile_avg_net_profit_margin_05_correlation_with_target" src="https://github.com/user-attachments/assets/cb342ac7-ae9c-469a-b3fe-c35dfcc623fc" />
+</p>
 
 ### Code: exploratory data analysis (Python)
 
