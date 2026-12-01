@@ -3971,17 +3971,19 @@ Scripts: `python/12_predict_x_test_obj1..5_*.py`. Each script loads the saved mo
 
 ### Charts
 
-<p align="center"><img src="images/obj1_test_predictions.png"><br><em>Objective 1: demand, actual against predicted</em></p>
+<img width="1934" height="1180" alt="obj1_test_predictions" src="https://github.com/user-attachments/assets/1258b66f-f3f7-4e53-b65b-b83f38d65651" />
 
-<p align="center"><img src="images/obj2_test_predictions.png"><br><em>Objective 2: flight risk predictions</em></p>
+<img width="2404" height="610" alt="obj2_test_predictions" src="https://github.com/user-attachments/assets/fc980214-5125-441f-9bfc-1461947543b2" />
 
-<p align="center"><img src="images/obj3_test_predictions.png"><br><em>Objective 3: fraud probabilities</em></p>
+<img width="1598" height="610" alt="obj3_test_predictions" src="https://github.com/user-attachments/assets/231ae7cd-9b73-4686-ad63-d632e6eae644" />
 
-<p align="center"><img src="images/obj4_test_predictions.png"><br><em>Objective 4: churn and satisfaction predictions</em></p>
+<img width="2402" height="610" alt="obj4_test_predictions" src="https://github.com/user-attachments/assets/cdf864a8-5d99-4f7e-9510-9cd6fed1d78c" />
+</p>
 
-<p align="center"><img src="images/obj5_test_predictions.png"><br><em>Objective 5: route predictions</em></p>
+<img width="1597" height="610" alt="obj5_test_predictions" src="https://github.com/user-attachments/assets/2fc20df3-2264-4c67-ab15-54bdea2bd708" />
 
-<p align="center"><img src="images/obj5_expansion_ranking.png"><br><em>Objective 5: expansion ranking of unserved destinations</em></p>
+<img width="1400" height="1000" alt="obj5_expansion_ranking" src="https://github.com/user-attachments/assets/5f27dba6-8e7b-4ce5-9c3f-7ae276cd1d05" />
+</p>
 
 ### Code: predict x_test (Python)
 
@@ -4764,47 +4766,64 @@ Scripts: `python/13_compare_features_and_target_obj1..5_*.py`.
 
 #### Objective 1: sales and channel demand
 
-<p align="center"><img src="images/obj1_seasonality_and_channels.png"><br><em>Seasonality and channel mix</em></p>
+<img width="1934" height="1025" alt="obj1_seasonality_and_channels" src="https://github.com/user-attachments/assets/11aa4b52-4578-4a6c-bc6a-c009fdedab25" />
+</p>
 
-<p align="center"><img src="images/obj1_Demand_Tickets_importance.png"><br><em>Drivers of tickets</em></p>
+<img width="1926" height="1065" alt="obj1_Demand_Tickets_importance" src="https://github.com/user-attachments/assets/a6bf9e39-ca93-45f0-a21f-2744ed2736e4" />
+</p>
 
-<p align="center"><img src="images/obj1_Demand_Revenue_importance.png"><br><em>Drivers of revenue</em></p>
+<img width="1927" height="1065" alt="obj1_Demand_Revenue_importance" src="https://github.com/user-attachments/assets/9008abf8-159b-4009-b749-dcf8ebe8da1a" />
+</p>
 
 #### Objective 2: operational safety and profit margin
 
-<p align="center"><img src="images/obj2_flag_effects.png"><br><em>Outcome with each safety buffer ON versus OFF</em></p>
+<img width="2512" height="662" alt="obj2_flag_effects" src="https://github.com/user-attachments/assets/b615f9f9-5058-4334-9fe5-22910a6df49a" />
+</p>
 
-<p align="center"><img src="images/obj2_Flight_Delay_importance.png"><br><em>Drivers of delay</em></p>
+<img width="1949" height="1066" alt="obj2_Flight_Delay_importance" src="https://github.com/user-attachments/assets/1870381e-95fd-4efd-a65e-f37d45c41c5a" />
+</p>
 
-<p align="center"><img src="images/obj2_Flight_Incident_importance.png"><br><em>Drivers of incidents</em></p>
+<img width="1927" height="1066" alt="obj2_Flight_Incident_importance" src="https://github.com/user-attachments/assets/2a938a97-404f-433d-8c0a-aa9021f8399e" />
+</p>
 
-<p align="center"><img src="images/obj2_Flight_Margin_importance.png"><br><em>Drivers of margin</em></p>
+<img width="1947" height="1066" alt="obj2_Flight_Margin_importance" src="https://github.com/user-attachments/assets/1660dc09-de3e-4830-9f60-27badc9311f3" />
+</p>
 
 #### Objective 3: booking and account fraud
 
-<p align="center"><img src="images/obj3_flag_effects.png"><br><em>Fraud rate with each signal ON versus OFF</em></p>
+<img width="1670" height="662" alt="obj3_flag_effects" src="https://github.com/user-attachments/assets/7e7b4a85-c1cc-42a8-ad9f-7450f6240858" />
+</p>
 
-<p align="center"><img src="images/obj3_Booking_Fraud_importance.png"><br><em>Drivers of booking fraud</em></p>
+<img width="1924" height="1066" alt="obj3_Booking_Fraud_importance" src="https://github.com/user-attachments/assets/16b852d4-45bb-4ca7-9535-403ff2470f64" />
+</p>
 
-<p align="center"><img src="images/obj3_Booking_Fraud_families.png"><br><em>Booking fraud signal families</em></p>
+<img width="1017" height="454" alt="obj3_Redemption_Fraud_families" src="https://github.com/user-attachments/assets/333d183a-1bf5-4bf7-8549-a6ae002f7682" />
+</p>
 
-<p align="center"><img src="images/obj3_Redemption_Fraud_importance.png"><br><em>Drivers of redemption fraud</em></p>
+<img width="1962" height="1066" alt="obj3_Redemption_Fraud_importance" src="https://github.com/user-attachments/assets/3bb875ca-7334-465a-97d2-de3e9a8d7a17" />
+</p>
 
 #### Objective 4: churn and satisfaction
 
-<p align="center"><img src="images/obj4_flag_effects.png"><br><em>Churn with each flag ON versus OFF</em></p>
+<img width="1663" height="662" alt="obj4_flag_effects" src="https://github.com/user-attachments/assets/f7cf1320-cc9b-4f9f-bfc4-270de75c7819" />
+</p>
 
-<p align="center"><img src="images/obj4_segment_profile.png"><br><em>Customer segment profile</em></p>
+<img width="2190" height="1488" alt="obj4_segment_profile" src="https://github.com/user-attachments/assets/8d3aa002-b823-4f86-81c3-e0c1fb207742" />
+</p>
 
-<p align="center"><img src="images/obj4_Customer_Churn_importance.png"><br><em>Drivers of churn</em></p>
+<img width="1929" height="1066" alt="obj4_Customer_Churn_importance" src="https://github.com/user-attachments/assets/e2482225-a90d-4142-9816-e2a6746daf0e" />
+</p>
 
-<p align="center"><img src="images/obj4_Customer_Satisfaction_importance.png"><br><em>Drivers of satisfaction</em></p>
+<img width="1995" height="1066" alt="obj4_Customer_Satisfaction_importance" src="https://github.com/user-attachments/assets/c9e2f1ea-1148-47cf-ad05-7fb516191f87" />
+</p>
 
 #### Objective 5: route expansion
 
-<p align="center"><img src="images/obj5_tier_profile.png"><br><em>Expansion tier profile</em></p>
+<img width="988" height="683" alt="obj5_tier_profile" src="https://github.com/user-attachments/assets/1e5deb58-c183-4da7-a84f-9183de2bdea0" />
+</p>
 
-<p align="center"><img src="images/obj5_Route_Margin_importance.png"><br><em>Drivers of route margin</em></p>
+<img width="1940" height="902" alt="obj5_Route_Margin_importance" src="https://github.com/user-attachments/assets/30002bb9-a704-4dfe-abfc-65117e4ab8d8" />
+</p>
 
 ### Code: compare X and Y (Python)
 
@@ -5885,33 +5904,47 @@ Scripts: `python/14_evaluate_model_obj1..5_*.py`. Every model is scored on the t
 
 ### Charts
 
-<p align="center"><img src="images/obj1_Demand_Tickets_evaluation.png"><br><em>Objective 1: tickets, evaluation</em></p>
+<img width="2323" height="634" alt="obj1_Demand_Tickets_evaluation" src="https://github.com/user-attachments/assets/04fc4157-3593-4f2f-a89a-66ac962e456c" />
+</p>
 
-<p align="center"><img src="images/obj1_Demand_Tickets_model_comparison.png"><br><em>Objective 1: tickets, model comparison</em></p>
+<img width="1336" height="611" alt="obj1_Demand_Tickets_model_comparison" src="https://github.com/user-attachments/assets/5753ad91-01d8-4f6f-8bbe-57c2708da9ff" />
+</p>
 
-<p align="center"><img src="images/obj1_Demand_Revenue_evaluation.png"><br><em>Objective 1: revenue, evaluation</em></p>
+<img width="2326" height="634" alt="obj1_Demand_Revenue_evaluation" src="https://github.com/user-attachments/assets/3c11c1dd-0997-463a-a9b0-0849ba3ecd17" />
+</p>
 
-<p align="center"><img src="images/obj2_Flight_Delay_evaluation.png"><br><em>Objective 2: delay</em></p>
+<img width="1806" height="1280" alt="obj2_Flight_Delay_evaluation" src="https://github.com/user-attachments/assets/fe53361a-30c5-4e1d-ba69-74ac8c0bd0fe" />
+</p>
 
-<p align="center"><img src="images/obj2_Flight_Incident_evaluation.png"><br><em>Objective 2: incident</em></p>
+<img width="1806" height="1280" alt="obj2_Flight_Incident_evaluation" src="https://github.com/user-attachments/assets/e311cb60-3479-4ba4-a6aa-83f742a50473" />
+</p>
 
-<p align="center"><img src="images/obj2_Flight_Margin_evaluation.png"><br><em>Objective 2: margin</em></p>
+<img width="2325" height="643" alt="obj2_Flight_Margin_evaluation" src="https://github.com/user-attachments/assets/1163427b-5ab4-4bb5-a757-97110d284a0e" />
+</p>
 
-<p align="center"><img src="images/obj3_Booking_Fraud_evaluation.png"><br><em>Objective 3: booking fraud</em></p>
+<img width="1804" height="1280" alt="obj3_Booking_Fraud_evaluation" src="https://github.com/user-attachments/assets/1ef865c3-88fa-46a9-b51b-9ca75f62f54e" />
+</p>
 
-<p align="center"><img src="images/obj3_Redemption_Fraud_evaluation.png"><br><em>Objective 3: redemption fraud</em></p>
+<img width="1804" height="1280" alt="obj3_Redemption_Fraud_evaluation" src="https://github.com/user-attachments/assets/8fbe2110-0864-4a53-971b-dad85c1a39c1" />
+</p>
 
-<p align="center"><img src="images/obj4_Customer_Churn_evaluation.png"><br><em>Objective 4: churn</em></p>
+<img width="1804" height="1280" alt="obj4_Customer_Churn_evaluation" src="https://github.com/user-attachments/assets/bbe51c1d-16e3-4202-88f0-b5cb44f69e8a" />
+</p>
 
-<p align="center"><img src="images/obj4_Customer_Satisfaction_evaluation.png"><br><em>Objective 4: satisfaction</em></p>
+<img width="2980" height="643" alt="obj4_Customer_Satisfaction_evaluation" src="https://github.com/user-attachments/assets/a3f4aa62-83bc-4955-b1f3-7b24b602e0cd" />
+</p>
 
-<p align="center"><img src="images/obj4_Customer_Segmentation_evaluation.png"><br><em>Objective 4: segmentation</em></p>
+<img width="1675" height="618" alt="obj4_Customer_Segmentation_evaluation" src="https://github.com/user-attachments/assets/aee0b1ff-19ad-4d71-a4cc-21a539404bff" />
+</p>
 
-<p align="center"><img src="images/obj5_Route_Margin_evaluation.png"><br><em>Objective 5: route margin</em></p>
+<img width="2870" height="643" alt="obj5_Route_Margin_evaluation" src="https://github.com/user-attachments/assets/98c13543-2ab7-4b7c-9618-64291a026c3d" />
+</p>
 
-<p align="center"><img src="images/obj5_Route_Incident_evaluation.png"><br><em>Objective 5: route incident rate</em></p>
+<img width="2846" height="643" alt="obj5_Route_Incident_evaluation" src="https://github.com/user-attachments/assets/945b6cd1-4c8e-4459-a4b1-f256218afd06" />
+</p>
 
-<p align="center"><img src="images/obj5_expansion_stability.png"><br><em>Objective 5: stability of the expansion ranking</em></p>
+<img width="1283" height="948" alt="obj5_expansion_stability" src="https://github.com/user-attachments/assets/34272186-9776-4e05-b78f-cbb83cf3d2da" />
+</p>
 
 ### Code: evaluate model (Python)
 
@@ -7068,7 +7101,8 @@ Random contact would reach about 30% of churners at the 30% mark. The model reac
 
 ### Charts
 
-<p align="center"><img src="images/business_analysis_overview.png"><br><em>Business analysis overview</em></p>
+<img width="2080" height="1040" alt="business_analysis_overview" src="https://github.com/user-attachments/assets/43f0737f-4760-4b3d-839e-a92ca2ce6dd3" />
+</p>
 
 ### Code: business analysis (Python)
 
@@ -7403,7 +7437,8 @@ Objective 5 is capped at Moderate because it rests on about 92 routes.
 
 ### Charts
 
-<p align="center"><img src="images/ml_objectives_chart.png"><br><em>Each model against its baseline on the test set</em></p>
+<img width="2080" height="910" alt="ml_objectives_chart" src="https://github.com/user-attachments/assets/e6919641-bfd0-4aaf-9904-dddbc43f6cb6" />
+</p>
 
 ### Code: machine learning objectives (Python)
 
@@ -7695,19 +7730,6 @@ Script: `python/18_download_model_scaler_features.py`. It packs `aurelia_deploy/
 **[Open the live Streamlit app](https://aurelia-global-airways-business-operations-predictive-support.streamlit.app/)**
 
 The app loads the saved files from `aurelia_deploy/` and runs the same pipeline as training: raw inputs go through the saved encoding recipe, then the saved preprocessor, then the model. Pages: Home, Sales and Channel Demand, Safety and Profit Margin, Booking and Account Fraud, Churn and Satisfaction, Route Expansion and Prediction log. Each form shows the most important inputs and fills the rest with typical training values, and a warning appears when a model is not rated Strong. The full app code is in `streamlit/app.py` in this repository.
-
-### Run the app locally
-
-```
-my_app/
-  app.py
-  aurelia_deploy/    <- models, scalers, features, encoding, config.json
-```
-
-```
-pip install -r requirements.txt
-streamlit run app.py
-```
 
 ### Code: download model, scaler and features (Python)
 
@@ -8292,7 +8314,8 @@ Script: `python/19_key_findings_and_insights.py`. Findings are written from the 
 
 ### Charts
 
-<p align="center"><img src="images/key_findings_chart.png"><br><em>Key findings with confidence</em></p>
+<img width="1950" height="780" alt="key_findings_chart" src="https://github.com/user-attachments/assets/59cff03b-477d-455d-b036-5e2b66e6efcb" />
+</p>
 
 ---
 
@@ -8313,7 +8336,8 @@ Script: `python/20_recommendations.py`. One recommendation per finding, each wit
 
 ### Charts
 
-<p align="center"><img src="images/recommendations_chart.png"><br><em>Recommendations by objective and priority</em></p>
+<img width="1950" height="780" alt="recommendations_chart" src="https://github.com/user-attachments/assets/38e16d6c-c12f-4a00-bdfd-1db84c4b9e92" />
+</p>
 
 ---
 
@@ -8338,11 +8362,14 @@ Script: `python/21_business_impact.py`. The test data proves the models **rank**
 
 ### Charts
 
-<p align="center"><img src="images/business_impact_chart.png"><br><em>Business impact: model-led against the usual approach</em></p>
+<img width="1950" height="780" alt="business_impact_chart" src="https://github.com/user-attachments/assets/f9009318-5bc5-4c32-9725-dabd815f0fd4" />
+</p>
 
-<p align="center"><img src="images/powerbi_4_fraud_detection.png"><br><em>Power BI: Fraud Detection</em></p>
+<img width="3075" height="1763" alt="powerbi_4_fraud_detection" src="https://github.com/user-attachments/assets/bfe25ea2-b99a-44b4-9fe2-9c9eb6218359" />
+</p>
 
-<p align="center"><img src="images/powerbi_8_impact_and_conclusion.png"><br><em>Power BI: Business Impact and Conclusion</em></p>
+<img width="3075" height="1763" alt="powerbi_8_impact_and_conclusion" src="https://github.com/user-attachments/assets/17f6fe4a-3624-4bff-9c82-b2c119e1f55e" />
+</p>
 
 ---
 
@@ -8369,27 +8396,36 @@ Five models, one pipeline, one app. The data was audited, cleaned and engineered
 
 ### Charts
 
-<p align="center"><img src="images/project_scorecard.png"><br><em>Project scorecard</em></p>
+<img width="1820" height="546" alt="project_scorecard" src="https://github.com/user-attachments/assets/7ca6a8cb-6bd3-4b72-84eb-144ba1ea5a25" />
+</p>
 
 ### Power BI dashboard
 
 Python writes every result back to SQL Server as a `bi_*` table, and Power BI reads those tables in Import mode. The dashboard has eight pages.
 
-<p align="center"><img src="images/powerbi_1_executive_overview.png"><br><em>Executive Overview: scorecard of the five objectives and headline numbers</em></p>
+<img width="3075" height="1763" alt="powerbi_1_executive_overview" src="https://github.com/user-attachments/assets/35d1a6fd-a784-4980-9f83-4d068d29e260" />
+</p>
 
-<p align="center"><img src="images/powerbi_2_demand_forecast.png"><br><em>Demand Forecast: forecast against actual by channel</em></p>
+<img width="3075" height="1763" alt="powerbi_2_demand_forecast" src="https://github.com/user-attachments/assets/f5ea6c03-33e3-4600-ac60-afeaff42ca95" />
+</p>
 
-<p align="center"><img src="images/powerbi_3_safety_and_margin.png"><br><em>Safety and Margin: flight risk bands and operating points</em></p>
+<img width="3075" height="1763" alt="powerbi_3_safety_and_margin" src="https://github.com/user-attachments/assets/1dd998bd-690a-4488-a496-8418b6634a31" />
+</p>
 
-<p align="center"><img src="images/powerbi_4_fraud_detection.png"><br><em>Fraud Detection: how much each review budget catches</em></p>
+<img width="3075" height="1763" alt="powerbi_4_fraud_detection" src="https://github.com/user-attachments/assets/c99fdbf9-890d-402d-b845-9ed02d269c8d" />
+</p>
 
-<p align="center"><img src="images/powerbi_5_churn_and_satisfaction.png"><br><em>Churn and Satisfaction: risk bands, segments and satisfaction</em></p>
+<img width="3075" height="1763" alt="powerbi_5_churn_and_satisfaction" src="https://github.com/user-attachments/assets/a2b723bf-c93b-4bc3-8528-9c9132917d8d" />
+</p>
 
-<p align="center"><img src="images/powerbi_6_route_expansion.png"><br><em>Route Expansion: ranked destinations to launch first</em></p>
+<img width="3075" height="1763" alt="powerbi_6_route_expansion" src="https://github.com/user-attachments/assets/eae5a667-65d9-4d70-91dc-72fb68988120" />
+</p>
 
-<p align="center"><img src="images/powerbi_7_findings_and_recommendations.png"><br><em>Key Findings and Recommendations</em></p>
+<img width="3075" height="1763" alt="powerbi_7_findings_and_recommendations" src="https://github.com/user-attachments/assets/76d95ace-b620-4576-8035-cbc8d94bf340" />
+</p>
 
-<p align="center"><img src="images/powerbi_8_impact_and_conclusion.png"><br><em>Business Impact and Conclusion</em></p>
+<img width="3075" height="1763" alt="powerbi_8_impact_and_conclusion" src="https://github.com/user-attachments/assets/92de7379-36bd-4ea3-ab3a-55453756eccc" />
+</p>
 
 ---
 
