@@ -2292,7 +2292,7 @@ CREATE TABLE #a_dict(abt SYSNAME, column_name SYSNAME, role VARCHAR(20), feature
 CREATE TABLE #a_tgt(abt SYSNAME, target SYSNAME, non_null BIGINT, mean_value FLOAT, min_value FLOAT, max_value FLOAT);
 CREATE TABLE #a_sum(abt SYSNAME, row_count BIGINT, duplicate_keys BIGINT, train_rows BIGINT, test_rows BIGINT, split_cutoff DATE, status NVARCHAR(300));
 CREATE TABLE #a_log(abt SYSNAME, message NVARCHAR(400));
-/*
+
 INSERT #a_cfg (abt, objective, task, src, where_sql, id_cols, target_cols, exclude_cols, leak_cols, weight_cols, key_cols, time_col, fixed_cut) VALUES
 ('Channel_Demand',  '1 Sales and channel demand', 'Regression (time series)', 'Channel_Month', NULL,
  NULL, 'tickets,revenue_usd', NULL, NULL, NULL, 'channel,month_start', 'month_start', '2024-09-01'),
@@ -2314,7 +2314,7 @@ INSERT #a_cfg (abt, objective, task, src, where_sql, id_cols, target_cols, exclu
  NULL, 'n_flights', 'route_id', NULL, NULL),
 ('Route_Candidates','5 Customer and route expansion', 'Scoring only (no target)', 'Route_Candidates', NULL,
  'origin,destination,dest_city,dest_country', NULL, 'route_id,route_type,base_fare_usd,competitor_count', NULL, NULL, 'origin,destination', NULL, NULL);
-/*
+
 DECLARE @i INT = 0, @abt SYSNAME, @src SYSNAME, @w NVARCHAR(400), @ids NVARCHAR(400), @tg NVARCHAR(400), @ex NVARCHAR(MAX), @lk NVARCHAR(400),
     @wt NVARCHAR(200), @keys NVARCHAR(200), @tcol SYSNAME, @fcut DATE, @cut DATE, @cols NVARCHAR(MAX), @extra NVARCHAR(MAX), @sql NVARCHAR(MAX),
     @n BIGINT, @dups BIGINT, @tr BIGINT, @te BIGINT, @col SYSNAME, @dt SYSNAME, @role VARCHAR(20), @kind VARCHAR(12), @t SYSNAME;
@@ -2406,7 +2406,7 @@ BEGIN
     IF CURSOR_STATUS('local', 'tc') >= 0 BEGIN CLOSE tc; DEALLOCATE tc; END
   END CATCH
 END
-/*
+
 SELECT abt AS abt_name, column_name, role, feature_kind, data_type, n_rows, n_null,
    pct_null = CAST(100.0 * n_null / NULLIF(n_rows, 0) AS DECIMAL(6,2)), n_distinct
 INTO abt.Column_Dictionary FROM #a_dict;
@@ -2421,7 +2421,7 @@ SELECT c.abt AS abt_name, c.objective, c.task AS task_type, source_table = 'feat
    s.status
 INTO abt.ABT_Summary
 FROM #a_cfg c LEFT JOIN #a_sum s ON s.abt = c.abt;
-/* =====================================================================
+/*=====================================================================
  RESULTS
  ===================================================================== */
 SELECT c.abt AS abt_name, source_table = 'feat.' + c.src,
