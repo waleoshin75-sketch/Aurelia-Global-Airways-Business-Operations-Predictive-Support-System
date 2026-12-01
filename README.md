@@ -7751,11 +7751,11 @@ if __name__ == "__main__":
 AURELIA GLOBAL AIRWAYS  |  BUSINESS OPERATIONS PREDICTIVE SUPPORT SYSTEM  (Streamlit app)
 THE MENU (one page per business objective, the same layout as your other Streamlit apps):
     Home                               what is in the app and which models loaded
-    1  Sales and channel demand        ticket forecast, revenue forecast
-    2  Safety and margin               flight delay, flight incident, flight profit margin
-    3  Booking and account fraud       booking fraud, loyalty redemption fraud
-    4  Churn and satisfaction          churn risk, satisfaction score, customer segment
-    5  Customers and route expansion   route profit margin, route incident rate
+    1  Sales and channel demand        ticket forecast, revenue forecast (Regression)
+    2  Safety and margin               flight delay, flight incident, flight profit margin (Classification & Regression)
+    3  Booking and account fraud       booking fraud, loyalty redemption fraud (Classification)
+    4  Churn and satisfaction          churn risk, satisfaction score, customer segment (Classification & Regression)
+    5  Customers and route expansion   route profit margin, route incident rate (Clustering)
     Prediction log                     every prediction you ran in this session, with a download button
 #====================================================================================================
 import os, re, glob, json, datetime
