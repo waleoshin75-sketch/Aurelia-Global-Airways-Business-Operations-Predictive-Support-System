@@ -1713,12 +1713,10 @@ Script: `python/05_exploratory_data_analysis.py`. It reads the `feat.*` tables f
 
 <img width="2065" height="1841" alt="eda_Customer_Churn_04_categories_vs_target" src="https://github.com/user-attachments/assets/e28cb868-2b5a-4c09-b849-4db658d8817e" />
 
-<p align="center"><img src="images/eda_Customer_Churn_05_correlation_with_target.png"><br><em>Correlation with churn</em></p>
-
 <img width="1018" height="818" alt="eda_Customer_Churn_05_correlation_with_target" src="https://github.com/user-attachments/assets/5a3bfcf0-d50f-4fc1-a46a-6488a7240080" />
+</p>
 
 <img width="1811" height="898" alt="eda_Customer_Churn_07_top_features_by_class" src="https://github.com/user-attachments/assets/5d49b7cf-fb80-49fe-815f-058a6b68be93" />
-</p>
 
 #### Feedback (satisfaction)
 
